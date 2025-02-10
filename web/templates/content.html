@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>个人知识库</title>
+    <title>智能辅导员</title>
     <!-- 两个任选一个 github pages -->
     <link type="text/css" href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat.min.css" rel="stylesheet"/>
     <link type="text/css" href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat_input.min.css" rel="stylesheet"/>
@@ -80,7 +80,7 @@
 <!-- 抽离的聊天信息组件 -->
 <!--<script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/lite-chatbox.min.js"></script>-->
 <script>
-  const htmls = [{messageType: "text", headIcon: "/static/avatar.jpg", name: "小游", position: "left", html: "你好，请问你有啥问题？"}];
+  const htmls = [{messageType: "text", headIcon: "/static/teacher.jpg", name: "辅导员", position: "left", html: "同学你好~我是你的专属智能辅导员，有什么话都可以跟我聊聊~"}];
   function addMessage(message) {
       htmls.push(message)
       beforeRenderingHTML(htmls, ".lite-chatbox");
@@ -91,6 +91,8 @@
         contentType: "application/json", // 指定请求的内容类型为 JSON
         dataType: "json", // 指定响应的内容类型为 JSON
         success: success
+
+
       });
   }
   beforeRenderingHTML(htmls, ".lite-chatbox");
@@ -102,23 +104,23 @@
     // 发送消息
     $("#send_message").on('click', function() {
         let input = $("#chatinput")
-        question = input.text()
+        question = input.text();
         sendPostRequest("/chat/ask", {question}, function(response) {
-            addMessage({messageType: "text", headIcon: "/static/avatar.jpg", name: "小游", position: "left", html: response.answer})
+            addMessage({messageType: "text", headIcon: "/static/teacher.jpg", name: "辅导员", position: "left", html: response.answer})
         })
-        addMessage({messageType: "text", headIcon: "/static/momo.jpg", name: "用户", position: "right", html: question});
+        addMessage({messageType: "text", headIcon: "/static/student.png", name: "学生", position: "right", html: question});
         input.text("")
     })
     // 清除上下文
     $("#clear_context").on('click', function() {
         sendPostRequest("/chat/clear",{},function (respose) {
             $(".lite-chatbox").empty()
-            addMessage({messageType: "text", headIcon: "/static/avatar.jpg", name: "小游", position: "left", html: "已清除上下文，请继续提问吧！"})
+            addMessage({messageType: "text", headIcon: "/static/teacher.jpg", name: "辅导员", position: "left", html: "已清除上下文，请继续提问吧！"})
         })
     })
     // 爬取网页
     layui.use('form', function() {
-        var form = layui.form;
+       var form = layui.form;
         // 网页数据
         form.on('submit(web)', function (data) {
             sendPostRequest("/content/web", data.field, function(response) {

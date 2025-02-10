@@ -1,34 +1,36 @@
-from embedding.llm.base import BaseLLM
-from base import Config
-import openai
+# 新建文件夹/embedding/llm/openapi.py
+from embedding.llm.base import LearningAgent, PsychologicalAgent, LifeAgent, BaseLLM
 
 
-class Openapi(BaseLLM):
+class ZhipuAPI:
     def __init__(self, config: 'Config'):
         self.__config = config
-        openai.api_base = config.openapi_base
-        openai.api_key = config.openapi_key
-        self.__context = []
+        self.learning_agent = LearningAgent(config)
+        self.psychological_agent = PsychologicalAgent(config)
+        self.life_agent = LifeAgent(config)
 
-    def embedding(self, text: str) -> dict[dict]:
-        embedding = openai.Embedding.create(model="text-embedding-ada-002", input=text)
-        return embedding.data[0].embedding
+    def select_agent(self, query: str) -> BaseLLM:
+        """根据用户的问题选择合适的智能体"""
+        learning_keywords = ["学习", "考试", "课程","实习"]
+        psychological_keywords = ["烦恼", "压力", "鼓励"]
+        life_keywords = ["寝室", "卫生", "饮食", "吃穿住行"]
+
+        for keyword in learning_keywords:
+            if keyword in query:
+                return self.learning_agent
+
+        for keyword in psychological_keywords:
+            if keyword in query:
+                return self.psychological_agent
+
+        for keyword in life_keywords:
+            if keyword in query:
+                return self.life_agent
+
+        # 默认选择学习智能体
+        return self.learning_agent
 
     def ask(self, query: str, context: str) -> str:
-        messages = [
-            {"role": "system", "content": f'你是一个乐于助人的作者，你需要从下文中提取有用的内容来解答用户提出的问题，不能回答不在下文提到的内容，回答请以我的视角回答：\n\n{context}'}
-        ]
-        self.__context.append({"role": "user", "content": query})
-        messages.extend(self.__context)
-        print(messages)
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo-16k",
-            messages=messages
-        )
-        answer = response.choices[0].message.content
-        print("使用的tokens：", response.usage.total_tokens)
-        self.__context.append({"role": "assistant", "content": answer})
-        return answer
-
-    def clear(self):
-        self.__context = []
+        """调用合适的智能体进行问答"""
+        agent = self.select_agent(query)
+        return agent.ask(query, context)

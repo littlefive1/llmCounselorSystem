@@ -1,4 +1,4 @@
-from embedding.llm.openapi import Openapi
+from embedding.llm.openapi import ZhipuAPI as Openapi  # 改成 ZhipuAPI
 from embedding.vectordb.chromadb import ChromadbDb
 from base.config import Config
 
@@ -11,7 +11,8 @@ class Embedding:
 
     # 添加新文本
     def add_text(self, content: str, url: str):
-        embedding = self._llm.embedding(content)
+        # 明确使用 learning_agent 来调用 embedding 方法
+        embedding = self._llm.learning_agent.embedding(content)
         self.__db.add_text(content, embedding, {"url": url})
 
     # 文本查询
