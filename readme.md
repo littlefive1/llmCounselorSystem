@@ -34,7 +34,7 @@
 | 通知发布       | 1. 输入通知标题、内容（支持文本格式）；2. 发布后实时推送至所有学生端；3. 支持通知修改、删除，记录操作日志 | Flask 路由 + Session 会话管理        |
 | 爬虫数据管理   | 1. 配置爬虫规则，爬取校园网政策文件、规章制度；2. 清洗爬取文本并导入 ChromaDB；3. 手动添加 / 删除知识库内容，更新大模型参考依据 | 网络爬虫（Python Requests）+ChromaDB |
 
-![image-20251111094822453](D:\five\bf\llm_knowledge\instance\img\管理员端流程图.png)
+![image-20251111094822453](./instance/img/管理员端流程图.png)
 
 
 
@@ -49,7 +49,7 @@
 | 私信答疑       | 1. 提交大模型无法解答的问题；2. 查看管理员人工回复；3. 追溯咨询历史（问题 + 回复 + 时间戳） | Session 身份验证 + SQLite 数据存储 |
 | 医药小助手     | 1.输入医药身体方面的咨询；2.医药小助手给出回答建议           | 知识图谱+大模型润色                |
 
-![image-20251111094838605](D:\five\bf\llm_knowledge\instance\img\学生端流程图.png)
+![image-20251111094838605](./instance/img/学生端流程图.png)
 
 ### 2.3 系统支撑模块
 
@@ -115,19 +115,19 @@
 
 - 登录界面
 
-  ![image-20251111094954870](D:\five\bf\llm_knowledge\instance\img\登录界面.png)
+  ![image-20251111094954870](./instance/img/登录界面.png)
 
 - 聊天对话
 
-  ![image-20251111095341998](D:\five\bf\llm_knowledge\instance\img\聊天对话1.png)
+  ![image-20251111095341998](./instance/img/聊天对话1.png)
 
 - 发布任务
 
-  ![image-20251111095058904](D:\five\bf\llm_knowledge\instance\img\发布任务.png)
+  ![image-20251111095058904](./instance/img/发布任务.png)
 
-<img src="D:\five\bf\llm_knowledge\instance\img\文件管理.png" alt="image-20251111095108931" style="zoom:67%;" />
+<img src="./instance/img/文件管理.png" alt="image-20251111095108931" style="zoom:67%;" />
 
 - 历史记录
 
-  ![image-20251111095136137](D:\five\bf\llm_knowledge\instance\img\历史记录.png)
+  ![image-20251111095136137](./instance/img/历史记录.png)
 
