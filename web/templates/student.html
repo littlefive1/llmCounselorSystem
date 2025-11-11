@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>智能辅导员-学生界面</title>
+    <link rel="icon" href="/static/tb.png" type="image/png">
+    <!-- 两个任选一个 github pages -->
+    <link type="text/css" href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat.min.css" rel="stylesheet" />
+    <link type="text/css" href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat_input.min.css" rel="stylesheet" />
+    <!-- 引入 lay ui.css -->
+    <link rel="stylesheet" href="//unpkg.com/layui@2.6.8/dist/css/layui.css">
+    		<script type="text/javascript"
+			src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js?_=1557308476616">		</script>
+		<script type="text/javascript">
+			L2Dwidget.init({
+        "model": {
+            jsonPath: "https://unpkg.com/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",
+            "scale": 1
+        },
+        "display": {
+            "position": "right", //看板娘的表现位置
+            "width": 150,  //小萝莉的宽度
+            "height": 300, //小萝莉的高度
+            "hOffset": 0,
+            "vOffset": -20
+        },
+        "mobile": {
+            "show": true,
+            "scale": 0.5
+        },
+        "react": {
+            "opacityDefault": 0.7,
+            "opacityOnHover": 0.2,
+            "clickable": false, // 开启点击交互
+            "draggable": true  // 开启拖动功能
+        },
+        "sound": {
+            "enable": false // 禁用所有声音
+        }
+    });
+
+		</script>
+  <!-- 引入 jQuery 库 -->
+<!--    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>-->
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        /* 手动指定其父容器大小 */
+        .lite-chatmaster {
+            height: 100%;
+            width: 100%;
+            border-radius: 10px; /* 添加圆角 */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .layui-tab-item {
+            height: 100%; /* 每个 tab 项高度占满父容器 */
+            display: none; /* 默认隐藏 tab 项 */
+        }
+
+        .layui-tab-item.layui-show {
+            display: block; /* 显示当前选中的 tab 项 */
+        }
+
+        /* 修改布局，让 tab 部分占 偏右 */
+        .layui-tab {
+            width: 85%;
+            margin-left: 5%; /* 原本是5%，这里调小 */
+            margin-right: 5%; /* 原本没有设置，这里添加并适当调整 */
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        /* 修改 tab 标题为竖向排列 */
+        .layui-tab-title {
+            display: flex;
+            flex-direction: column;
+            width: 200px; /* 侧边栏宽度变宽 */
+            float: left;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            /* 清新的天空蓝色 */
+            background-color: #87CEEB;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            padding-top: 20px; /* 增加顶部内边距 */
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        .layui-tab-title li {
+            width: 100%;
+            text-align: center;
+            padding: 15px 0; /* 增加菜单项的内边距 */
+            cursor: pointer;
+            color: #fff; /* 菜单字体颜色设置为白色 */
+            font-family: "Microsoft YaHei", sans-serif; /* 菜单字体设置为微软雅黑 */
+            font-size: 20px;
+            transition: background-color 0.3s ease; /* 添加过渡效果，使点击更流畅 */
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        .layui-tab-title li:hover {
+            background-color: #64B5F6; /* 鼠标悬停时的背景颜色 */
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        /* 内容区域 */
+        .layui-tab-content {
+            flex: 1; /* 内容区域占满剩余空间 */
+            height: 100%; /* 内容区域高度占满父容器 */
+            padding: 15px 0px; /* 内容区域添加 20px 的内边距 */
+            box-sizing: border-box; /* 使内边距包含在宽度和高度内 */
+            overflow-y: auto; /* 内容区域在垂直方向上出现溢出时显示滚动条 */
+            margin-left: 250px; /* 与侧边栏宽度对应 */
+            border-radius: 10px; /* 为内容区域添加 10px 的圆角 */
+            font-size: 16px; /*按钮大小*/
+        }
+
+        /* 侧边栏头像和名字 */
+        .sidebar-header {
+            display: flex; /* 使用 flex 布局 */
+            flex-direction: column; /* 使子元素垂直排列 */
+            align-items: center; /* 子元素在交叉轴上居中对齐 */
+            margin-bottom: 30px; /* 底部外边距为 30px */
+        }
+
+        .sidebar-header img {
+            width: 100px; /* 头像宽度为 100px */
+            height: 100px; /* 头像高度为 100px */
+            border-radius: 50%; /* 头像设置为圆形 */
+            margin-bottom: 15px; /* 头像底部外边距为 15px */
+            border: 3px solid #fff; /* 头像添加 3px 白色边框 */
+        }
+
+        .sidebar-header h3 {
+            color: #000; /* 名字文字颜色为白色 */
+            font-size: 20px; /* 名字文字大小为 20px */
+            margin-bottom: 10px; /* 名字底部外边距为 10px */
+        }
+
+        .sidebar-divider {
+            width: 80%;
+            height: 1px;
+            background-color: #fff;
+            margin: 0 auto;
+        }
+
+        /* 消息列表容器样式 */
+        .message-list-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        /* 表格样式 */
+        .message-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* 表头样式 */
+        .message-table thread th {
+            background-color: #f0f0f0;
+            color: #333;
+            font-weight: bold;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+
+        /* 表格行样式 */
+        .message-table body tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* 表格单元格样式 */
+        .message-table body td {
+            padding: 12px;
+            color: #666;
+        }
+
+        /* 隔行变色 */
+        .message-table body tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+
+        /* 鼠标悬停效果 */
+        .message-table body tr:hover {
+            background-color: #e8e8e8;
+            transition: background-color 0.3s ease;
+        }
+
+        /* 历史记录列表样式 */
+        .history-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+.history-container {
+    display: none; /* 初始时隐藏历史记录区域 */
+}
+        .history-list li {
+            cursor: pointer;
+            padding: 5px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        /* 聊天区域布局 */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* 输入区域布局 */
+        .input-area {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-area button {
+            margin-left: 10px;
+        }
+
+        /* 历史记录区域布局 */
+        .history-container {
+            margin-top: 20px;
+
+        }
+        #private-message-section, #student-private-message-section {
+    padding: 20px;
+}
+
+#private-message-table, #student-private-message-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#private-message-table th, #private-message-table td,
+#student-private-message-table th, #student-private-message-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+#private-message-input {
+    width: 80%; /* 宽度可按需调整 */
+    height: 100px; /* 高度可按需调整 */
+    padding: 10px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+#private-message-table th, #student-private-message-table th {
+    background-color: #f2f2f2;
+}
+
+        /* 个性化推荐板块样式 */
+        .personalized-recommendation {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .recommendation-box {
+            width: 30%;
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+    </style>
+    <style>
+        /* 问题列表容器 */
+#question-list {
+    margin: 20px 0;
+}
+
+/* 单个问题项 */
+.question-item {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+/* 问题编号 */
+.question-number {
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+/* 问题文本 */
+.question-text {
+    margin-right: 10px;
+}
+
+/* 答案输入框 */
+.answer-input {
+    width: 300px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #666;
+    outline: none;
+}
+
+/* 输入框聚焦时的样式 */
+.answer-input:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+/* 结果显示区域 */
+#result-section {
+    margin-top: 20px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+/* 个性化建议 */
+.suggestion {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* 相关链接 */
+.link {
+    margin: 10px 0;
+}
+
+/* 鼓励话语 */
+.encouragement {
+    font-style: italic;
+    color: #007BFF;
+}
+    #personalized-recommendation-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .question-box {
+        width: 200px;
+        height: 50px;
+        background-color: #f0f0f0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .question-box:hover {
+        background-color: #e0e0e0;
+    }
+
+    #question-list {
+        width: 80%;
+        margin-top: 20px;
+    }
+
+    #answer-list {
+        width: 80%;
+        margin-top: 20px;
+    }
+
+    #submit-answers {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    #submit-answers:hover {
+        background-color: #0056b3;
+    }
+
+    #result-section {
+        width: 80%;
+        margin-top: 20px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 5px;
+    }
+</style>
+    <style>
+ /* 新增提交窗口样式 */
+        .submit-window {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #666;
+    outline: none;
+}
+
+.input-group textarea {
+    resize: vertical;
+}
+<!--        醒目风格-->
+        p {
+    font-family: 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #555;
+    background-color: #f4f0ec;
+    border: 1px solid #dcd6d0;
+    padding: 15px;
+    margin: 20px 0;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+        .function-section {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 20px; /* 增加内边距，扩大板块空间 */
+            border-radius: 5px;
+            margin-bottom: 20px; /* 增加底部外边距，使板块之间有间隔 */
+        }
+
+
+    body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+.tab-container {
+    width: 80%;
+    margin: 50px auto;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.tab-list {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    border-bottom: 1px solid #ccc;
+}
+
+.tab-item {
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.tab-item.active {
+    background-color: #e0e0e0;
+    border-bottom: 2px solid #007BFF;
+}
+
+.tab-item:hover {
+    background-color: #f0f0f0;
+}
+
+.tab-pane {
+    padding: 20px;
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+.function-section {
+    margin-bottom: 20px;
+}
+
+.function-section h3 {
+    margin-top: 0;
+    color: #333;
+}
+
+    .function-section input {
+            width: 100%; /* 输入框宽度占满父容器 */
+            padding: 10px;
+            margin-bottom: 15px; /* 增加输入框之间的间距 */
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+.function-section button {
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.function-section button:hover {
+    background-color: #0056b3;
+}
+
+#study-result,
+#counseling-result {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border: 1px solid #eee;
+    border-radius: 4px;
+}
+    </style>
+
+
+<!--    动态人物-->
+
+</head>
+<body>
+<div class="layui-tab layui-tab-brief" lay-filter="docDemoTabBrief" style="height: 100%">
+    <ul class="layui-tab-title">
+        <!-- 侧边栏头像和名字 -->
+        <div class="sidebar-header">
+            <img src="{{ url_for('static', filename='student.png') }}" alt="学生头像">
+            <h3>{{username}}</h3>
+            <div class="sidebar-divider"></div>
+        </div>
+        <li>聊天</li>
+        <li>医药小助手</li>
+        <li>消息推送</li>
+        <li>私信答疑</li>
+        <li>个性化测评</li>
+        <li>指导</li>
+    </ul>
+
+    <div class="layui-tab-content" style="height: 90%">
+
+<!--            聊天-->
+<div class="layui-tab-item layui-show" data-tab-type="chat">
+    <!-- 父容器 -->
+    <div class="lite-chatmaster">
+        <!-- 聊天区域 -->
+        <div class="chat-area lite-chatbox" float="left"></div>
+        <!-- 输入区域 -->
+        <div class="input-area lite-chatinput">
+            <!-- 文字输入框 -->
+            <div aria-label="input area" id="chatinput" class="editor chatinput" contenteditable="true" rel="editor"></div>
+            <!-- 按钮 -->
+            <button class="send" id="send_message">提问</button>
+            <button class="send" id="send_instruction_reply">回复</button>
+            <button class="send" id="clear_context">清除上下文</button>
+            <!-- 历史记录按钮 -->
+            <button class="send" id="show_history">历史记录</button>
+        </div>
+    </div>
+</div>
+<!--            医药小助手-->
+<div class="layui-tab-item" data-tab-type="medical">
+    <!-- 父容器 -->
+    <div class="lite-chatmaster">
+        <!-- 聊天区域 -->
+        <div class="chat-area lite-chatbox"></div>
+        <!-- 输入区域 -->
+        <div class="input-area lite-chatinput">
+            <!-- 文字输入框 -->
+            <div aria-label="input area" id="medical_chatinput" class="editor chatinput" contenteditable="true" rel="editor"></div>
+            <!-- 按钮 -->
+            <button class="send" id="send_medical_message">发送</button>
+            <button class="send" id="clear_medical_context">清除</button>
+            <button class="send" id="show_medical_history">历史记录</button>
+        </div>
+    </div>
+</div>
+        <!--            消息推送-->
+        <div class="layui-tab-item layui-show">
+            <div id="message-list" class="message-list-container">
+                <!-- 消息列表 -->
+                <table class="layui-table message-table">
+                    <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>发布时间</th>
+                        <th>内容</th>
+                    </tr>
+                    </thead>
+                    <tbody id="message-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!--            私信答疑-->
+        <div id="student-private-message-section" class="layui-tab-item">
+            <table id="student-private-message-table" class="layui-table">
+                <thead>
+                    <tr>
+                        <th>问题</th>
+                        <th>回复</th>
+                    </tr>
+                </thead>
+                <tbody id="student-private-message-body">
+                    <!-- 数据将通过 JavaScript 动态添加 -->
+                </tbody>
+            </table>
+            <!-- 添加输入框和发送按钮 -->
+            <div>
+                <input type="text" id="private-message-input" placeholder="请输入问题">
+                <button id="send-private-message" class="layui-btn layui-btn-normal layui-btn-lg">发送</button>
+            </div>
+        </div>
+        <!--            个性化推荐-->
+        <div class="layui-tab-item">
+        <div id="personalized-recommendation-section">
+<!--        <p>哈喽~同学！这里是你的小天地，可以看看我下面的问题~有什么想跟我分享的可以写一写~或者也可以回答我的问题~我会给出我最真诚的建议~</p>-->
+        <p>
+            “嗨，同学！这里是属于你的专属小天地哦。你看，下面有好多有趣的问题在等着你来探索呢！不管是学习上的小烦恼，还是生活里的小趣事，都可以在这里跟我说说。别犹豫啦，大胆地填写问题，让我们一起开启一场超有趣的交流派对吧！
+        </p>
+        <div class="question-box" id="myself-box" data-table="myself">关于我自己</div>
+        <div class="question-box" id="others-box" data-table="others">我和别人</div>
+        <div class="question-box" id="things-box" data-table="things">我和其他事儿</div>
+        <div id="question-list"></div>
+        <div id="answer-list"></div>
+        <button id="submit-answers">提交答案</button>
+         <div id="loading-message" style="display: none;">建议正在生成中，请您稍等几秒钟...</div>
+        <div id="result-section"></div>
+    </div>
+        </div>
+<!--        学业规划指导-->
+        <div class="layui-tab-item">
+    <div class="tab-container">
+        <ul class="tab-list">
+            <li class="tab-item active" data-target="study-planning">学业规划指导</li>
+            <li class="tab-item" data-target="psychological-counseling">心理疏导</li>
+        </ul>
+        <div class="tab-content">
+
+            <!-- 学业规划指导功能 -->
+           <div id="study-planning" class="tab-pane active">
+    <div class="function-section">
+        <h3>学业规划指导</h3>
+        <!-- 基本信息输入 -->
+        <div class="input-group">
+            <label for="study-grade">年级</label>
+            <input type="text" id="study-grade" placeholder="请输入年级">
+        </div>
+        <div class="input-group">
+            <label for="study-major">专业</label>
+            <input type="text" id="study-major" placeholder="请输入专业">
+        </div>
+        <div class="input-group">
+            <label for="mbti">MBTI 类型</label>
+            <input type="text" id="mbti" placeholder="请输入 MBTI 类型">
+        </div>
+        <div class="input-group">
+            <label for="xingzuo">星座</label>
+            <input type="text" id="xingzuo" placeholder="请输入星座">
+        </div>
+        <!-- 兴趣爱好选择 -->
+        <div class="input-group">
+            <label for="study-interests">兴趣爱好（可多选，用逗号分隔）</label>
+            <input type="text" id="study-interests" placeholder="请输入兴趣爱好">
+        </div>
+        <!-- 职业目标选择 -->
+        <div class="input-group">
+            <label for="career-goal">职业目标</label>
+            <select id="career-goal">
+                <option value="research">科研工作</option>
+                <option value="industry">进入企业工作</option>
+                <option value="entrepreneurship">创业</option>
+                <option value="education">教育行业</option>
+            </select>
+        </div>
+        <!-- 时间范围选择 -->
+        <div class="input-group">
+            <label for="time-range">规划时间范围</label>
+            <select id="time-range">
+                <option value="short-term">短期（1 - 2 年）</option>
+                <option value="medium-term">中期（3 - 5 年）</option>
+                <option value="long-term">长期（5 年以上）</option>
+            </select>
+        </div>
+        <!-- 特殊需求输入 -->
+        <div class="input-group">
+            <label for="special-requirements">特殊需求（如课程偏好、实习要求等）</label>
+            <textarea id="special-requirements" placeholder="请输入特殊需求"></textarea>
+        </div>
+        <button id="study-submit">生成规划</button>
+        <div id="study-result"></div>
+    </div>
+</div>
+            <!-- 心理疏导功能 -->
+    <!-- 心理疏导功能 -->
+          <div id="psychological-counseling" class="tab-pane">
+    <div class="function-section">
+        <h3>心理疏导</h3>
+        <!-- 问题类型选择 -->
+        <div class="input-group">
+            <label for="problem-type">问题类型</label>
+            <select id="problem-type">
+                <option value="stress">压力相关</option>
+                <option value="anxiety">焦虑相关</option>
+                <option value="relationship">人际关系问题</option>
+                <option value="other">其他</option>
+            </select>
+        </div>
+        <!-- 问题描述输入 -->
+        <div class="input-group">
+            <label for="counseling-problem">详细描述你的心理问题</label>
+            <textarea id="counseling-problem" placeholder="说说你最近有什么不开心的吧~"></textarea>
+        </div>
+        <!-- 紧急程度选择 -->
+        <div class="input-group">
+            <label for="urgency-level">紧急程度</label>
+            <select id="urgency-level">
+                <option value="low">低</option>
+                <option value="medium">中</option>
+                <option value="high">高</option>
+            </select>
+        </div>
+<!--        &lt;!&ndash; 希望的沟通方式选择 &ndash;&gt;-->
+<!--        <div class="input-group">-->
+<!--            <label for="communication-method">希望的沟通方式</label>-->
+<!--            <select id="communication-method">-->
+<!--                <option value="text">文字沟通</option>-->
+<!--                <option value="voice">语音沟通</option>-->
+<!--                <option value="video">视频沟通</option>-->
+<!--            </select>-->
+<!--        </div>-->
+        <button id="counseling-submit">获取建议</button>
+        <div id="counseling-result"></div>
+    </div>
+</div>
+        </div>
+    </div>
+
+ </div>
+
+    </div>
+</div>
+
+    <!--聊天&&医药小助手-->
+    <!-- 引入 layui.js -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="//unpkg.com/layui@2.6.8/dist/layui.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/js/litewebchat_input.min.js"></script>
+    <!-- 渲染 -->
+    <script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/js/litewebchat_render.min.js"></script>
+    <!-- 抽离的聊天信息组件 -->
+    <!--<script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/lite-chatbox.min.js"></script>-->
+    <!--聊天&&医药小助手-->
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script>
+        const htmls = [{
+            messageType: "text",
+            headIcon: "/static/teacher.jpg",
+            name: "辅导员",
+            position: "left",
+            html: "同学你好~我是你的专属智能辅导员，有什么话都可以跟我聊聊~"
+        }];
+
+        const medicalHtmls = [{
+            messageType: "text",
+            headIcon: "/static/doctor.png",
+            name: "医药小助手",
+            position: "left",
+            html: "同学你好~我是你的医药小助手，你哪里不舒服都可以告诉我~祝您身体棒棒！"
+        }];
+
+function addMessage(message, isMedical = false) {
+    if (isMedical) {
+        medicalHtmls.push(message);
+        beforeRenderingHTML(medicalHtmls, ".layui-tab-item:nth-child(2) .lite-chatbox");
+
+    } else {
+        htmls.push(message);
+        beforeRenderingHTML(htmls, ".lite-chatbox");
+
+    }
+}
+
+
+
+        function sendPostRequest(url, data, success) {
+            $.ajax({
+                type: "POST",
+                url: url,
+                data: JSON.stringify(data), // 将 JSON 数据转换为字符串
+                contentType: "application/json",
+                success: function (response) {
+                    if (success) {
+                        success(response);
+                    }
+                },
+                error: function (error) {
+                    console.error("请求出错:", error);
+                }
+            });
+        }
+
+        beforeRenderingHTML(htmls, ".lite-chatbox");
+        beforeRenderingHTML(medicalHtmls, ".layui-tab-item:nth-child(2) .lite-chatbox");
+<!--聊天-->
+        layui.use(['element', 'layer'], function() {
+            var element = layui.element;
+            var layer = layui.layer;
+
+            // 监听 tab 切换事件
+            element.on('tab(docDemoTabBrief)', function(data) {
+                console.log(data.index); // 当前Tab的索引
+            });
+        });
+
+ // 发送消息（普通聊天）
+// 发送普通聊天消息
+$("#send_message").on('click', function() {
+    let input = $("#chatinput");
+    let question = input.text().trim();
+    if (question) {
+        $.ajax({
+            url: '/handle_chat_question',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                query: question,
+<!--                context: getContext(),-->
+<!--                username: '{{username}}'-->
+            }),
+            success: function(response) {
+                // 显示回复
+                addMessage({
+                    messageType: "text",
+                    headIcon: "/static/teacher.jpg",
+                    name: "辅导员",
+                    position: "left",
+                    html: response.answer
+                }, false);
+
+                // 保存历史记录（新增）
+                saveChatHistory(question, response.answer, false);
+            },
+            error: function() {
+                layer.msg('发送消息失败');
+            }
+        });
+        // 显示用户问题
+        addMessage({
+            messageType: "text",
+            headIcon: "/static/student.png",
+            name: "{{username}}",
+            position: "right",
+            html: question
+        }, false);
+        input.text("");
+    }
+});
+
+// 保存聊天历史记录（新增函数）
+function saveChatHistory(question, answer, isMedical) {
+    $.ajax({
+        url: '/save_chat_history',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            question: question,
+            answer: answer,
+            is_medical: isMedical,
+            username: '{{username}}'
+        }),
+        success: function(response) {
+            console.log('历史记录保存成功');
+        },
+        error: function() {
+            console.error('历史记录保存失败');
+        }
+    });
+}
+
+
+// 发送消息（医药小助手）
+$("#send_medical_message").on('click', function() {
+    let input = $("#medical_chatinput");
+    let question = input.text();
+    if (question) {
+        $.ajax({
+            url: '/handle_medical_question',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ question: question,username: '{{username}}' }),
+            success: function(response) {
+                // 显示回复
+                addMessage({
+                    messageType: "text",
+                    headIcon: "/static/doctor.png",
+                    name: "医药小助手",
+                    position: "left",
+                    html: response.answer
+                }, true);
+
+                // 保存历史记录
+                saveChatHistory(question, response.answer, true);
+            },
+            error: function(xhr, status, error) {
+                console.error('发送医疗问题失败:', xhr.responseText);  // 打印详细错误信息
+                layer.msg('发送医疗问题失败，请稍后再试');
+            }
+        });
+        // 显示用户问题
+        addMessage({
+            messageType: "text",
+            headIcon: "/static/student.png",
+            name: "{{username}}",
+            position: "right",
+            html: question
+        }, true);
+        input.text("");
+    }
+});
+
+// 显示聊天历史记录
+// 显示聊天历史记录
+$("#show_history").on('click', function() {
+    let isMedical = false;
+    $.ajax({
+        url: '/get_chat_history',
+        type: 'GET',
+        data: { is_medical: isMedical },
+        success: function(response) {
+            let history = response.history;
+            if (!history || history.length === 0) {
+                layer.msg('暂无聊天历史记录');
+                return;
+            }
+
+            // 按时间戳排序，最新的在前
+            history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            // 分页显示
+            let pageSize = 10;
+            let currentPage = 1;
+            let totalPages = Math.ceil(history.length / pageSize);
+
+            function renderTable(page) {
+                let startIndex = (page - 1) * pageSize;
+                let endIndex = startIndex + pageSize;
+                let currentHistory = history.slice(startIndex, endIndex);
+
+                   // 调整表格列宽，增加时间列的宽度
+             let historyHtml = `
+        <table class="layui-table" style="width: 100%; table-layout: fixed;">
+            <colgroup>
+                <col style="width: 35%;"> <!-- 问题列宽度 -->
+                <col style="width: 45%;"> <!-- 回复列宽度 -->
+                <col style="width: 20%;"> <!-- 时间列宽度 -->
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>问题</th>
+                    <th>回复</th>
+                    <th>时间</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+                for (let i = 0; i < currentHistory.length; i++) {
+                    let item = currentHistory[i];
+                    historyHtml += `<tr>
+                        <td>${item.question}</td>
+                        <td>${item.answer}</td>
+                        <td>${item.timestamp || '未知时间'}</td>
+                    </tr>`;
+                }
+                historyHtml += '</tbody></table>';
+
+                return historyHtml;
+            }
+
+            layui.use(['layer', 'laypage'], function() {
+                var layer = layui.layer;
+                var laypage = layui.laypage;
+
+                var index = layer.open({
+                    title: '聊天历史记录',
+                    content: renderTable(currentPage),
+                    area: ['800px', '600px'],
+                    scrollbar: true,
+                    btn: ['上一页', '下一页'],
+                    yes: function() {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            layer.setContent(index, renderTable(currentPage));
+                        }
+                    },
+                    btn2: function() {
+                        if (currentPage < totalPages) {
+                            currentPage++;
+                            layer.setContent(index, renderTable(currentPage));
+                        }
+                    }
+                });
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error('请求出错:', error);
+            layer.msg('获取聊天历史记录失败');
+        }
+    });
+});
+// 显示医药小助手历史记录
+$("#show_medical_history").on('click', function() {
+    let isMedical = true;
+    $.ajax({
+        url: '/get_chat_history',
+        type: 'GET',
+        data: { is_medical: isMedical },
+        success: function(response) {
+            let history = response.history;
+            if (!history || history.length === 0) {
+                layer.msg('暂无医药小助手历史记录');
+                return;
+            }
+
+            // 按时间戳排序，最新的在前
+            history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            // 分页显示
+            let pageSize = 10;
+            let currentPage = 1;
+            let totalPages = Math.ceil(history.length / pageSize);
+
+            function renderTable(page) {
+                let startIndex = (page - 1) * pageSize;
+                let endIndex = startIndex + pageSize;
+                let currentHistory = history.slice(startIndex, endIndex);
+
+                   // 调整表格列宽，增加时间列的宽度
+    let historyHtml = `
+        <table class="layui-table" style="width: 100%; table-layout: fixed;">
+            <colgroup>
+                <col style="width: 35%;"> <!-- 问题列宽度 -->
+                <col style="width: 45%;"> <!-- 回复列宽度 -->
+                <col style="width: 20%;"> <!-- 时间列宽度 -->
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>问题</th>
+                    <th>回复</th>
+                    <th>时间</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+                for (let i = 0; i < currentHistory.length; i++) {
+                    let item = currentHistory[i];
+                    historyHtml += `<tr>
+                        <td>${item.question}</td>
+                        <td>${item.answer}</td>
+                        <td>${item.timestamp || '未知时间'}</td>
+                    </tr>`;
+                }
+                historyHtml += '</tbody></table>';
+
+                return historyHtml;
+            }
+
+            layui.use(['layer', 'laypage'], function() {
+                var layer = layui.layer;
+                var laypage = layui.laypage;
+
+                var index = layer.open({
+                    title: '医药小助手历史记录',
+                    content: renderTable(currentPage),
+                    area: ['800px', '600px'],
+                    scrollbar: true,
+                    btn: ['上一页', '下一页'],
+                    yes: function() {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            layer.setContent(index, renderTable(currentPage));
+                        }
+                    },
+                    btn2: function() {
+                        if (currentPage < totalPages) {
+                            currentPage++;
+                            layer.setContent(index, renderTable(currentPage));
+                        }
+                    }
+                });
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error('请求出错:', error);
+            layer.msg('获取医药小助手历史记录失败');
+        }
+    });
+});
+
+// 修改清除上下文的逻辑，不清除历史记录
+$("#clear_context").on('click', function() {
+    $.ajax({
+        url: '/chat/clear',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ is_medical: false }),
+        success: function(response) {
+            $(".lite-chatbox").empty();
+            addMessage({
+                messageType: "text",
+                headIcon: "/static/teacher.jpg",
+                name: "辅导员",
+                position: "left",
+                html: "已清除上下文，请继续提问吧！"
+            });
+        }
+    });
+});
+
+// 清除上下文（医药小助手）
+$("#clear_medical_context").on('click', function() {
+    $.ajax({
+        url: '/chat/clear',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ is_medical: true }),
+        success: function(response) {
+            $(".layui-tab-item:nth-child(2) .lite-chatbox").empty();
+            addMessage({
+                messageType: "text",
+                headIcon: "/static/doctor.png",
+                name: "医药小助手",
+                position: "left",
+                html: "已清除上下文，请继续提问吧！"
+            }, true);
+            // 不清除历史记录列表
+        }
+    });
+});
+
+
+
+    </script>
+<!--指令回复-->
+
+<script>
+// 接收管理员的消息
+var socket = io.connect('http://' + document.domain + ':' + location.port + '?student=true');
+// 定义变量存储指令信息
+var currentInstructionId;
+var currentInstructionType;
+var currentInstructionText;
+
+// 连接成功
+socket.on('connect', function() {
+    console.log('WebSocket连接成功，尝试加入students房间');
+    socket.emit('join_room', {room: 'students'});
+});
+
+// 连接错误
+socket.on('connect_error', function(error) {
+    console.error('WebSocket连接错误:', error);
+    layer.msg('实时连接失败，可能影响消息接收');
+});
+// 断开连接
+socket.on('disconnect', function(reason) {
+    console.log('WebSocket断开连接:', reason);
+    if (reason === 'io server disconnect') {
+        // 服务器主动断开，尝试重新连接
+        socket.connect();
+    }
+});
+
+// 接收管理员消息
+<!-- var socket = io.connect('http://' + document.domain + ':' + location.port);-->
+
+        // 接收管理员消息
+socket.on('admin_message', function(data) {
+    console.log('收到管理员消息:', data);
+    // 显示小助手的消息
+    let message = data.message;
+    addMessage({
+        messageType: "text",
+        headIcon: "/static/teacher.jpg",
+        name: "任务小助手",
+        position: "left",
+        html: message
+    });
+    currentInstructionId = data.instruction_id;
+    currentInstructionType = data.instruction_type;
+    currentInstructionText = data.message;
+
+    // 标记指令为已读
+    $.ajax({
+        url: '/student/mark_instruction_read',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ instruction_id: currentInstructionId }),
+        success: function(response) {
+            if (response.success) {
+                console.log('指令已标记为已读');
+            } else {
+                console.error('标记指令已读失败，服务器返回:', response);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('请求出错:', error, '响应内容:', xhr.responseText);
+        }
+    });
+
+    // 处理提交文档指令
+    if (currentInstructionType === '提交文档') {
+        // 获取聊天标签对应的.lite - chatbox区域
+        const chatTab = $('.layui-tab-item[data-tab-type="chat"].layui-show');
+        if (chatTab.length > 0) {
+            const chatBox = chatTab.find('.chat-area.lite-chatbox');
+            // 检查是否已有上传按钮，避免重复添加
+            if ($('#upload-document', chatBox).length === 0) {
+                let uploadInput = $('<input type="file" id="document-upload" style="display: none;">');
+                let uploadButton = $('<button id="upload-document" class="layui-btn layui-btn-sm layui-btn-normal">上传文档</button>');
+                chatBox.append(uploadInput);
+                chatBox.append(uploadButton);
+
+                // 美化上传按钮
+                uploadButton.css({
+                    'background-color': '#e2f0e5',
+                    'color': '#28a745',
+                    'border': 'none',
+                    'border-radius': '6px',
+                    'padding': '8px 16px',
+                    'font-size': '14px',
+                    'font-weight': '500',
+                    'cursor': 'pointer',
+                    'transition': 'all 0.3s ease',
+                    'box-shadow': '0 2px 4px rgba(0, 0, 0, 0.1)',
+                    'margin-left': '10px',
+                    'display': 'inline-flex',
+                    'align-items': 'center',
+                    'justify-content': 'center'
+                });
+
+                // 鼠标悬停效果
+                uploadButton.hover(
+                    function() {
+                        $(this).css({
+                            'background-color': '#cde8d2',
+                            'color': '#218838',
+                            'box-shadow': '0 4px 6px rgba(0, 0, 0, 0.15)'
+                        });
+                    },
+                    function() {
+                        $(this).css({
+                            'background-color': '#e2f0e5',
+                            'color': '#28a745',
+                            'box-shadow': '0 2px 4px rgba(0, 0, 0, 0.1)'
+                        });
+                    }
+                );
+
+                // 鼠标按下效果
+                uploadButton.mousedown(function() {
+                    $(this).css({
+                        'transform': 'scale(0.98)',
+                        'box-shadow': '0 1px 2px rgba(0, 0, 0, 0.1)'
+                    });
+                });
+
+                // 鼠标松开效果
+                uploadButton.mouseup(function() {
+                    $(this).css({
+                        'transform': 'scale(1)',
+                        'box-shadow': '0 2px 4px rgba(0, 0, 0, 0.1)'
+                    });
+                });
+
+                // 点击上传按钮时触发文件选择
+                uploadButton.on('click', function() {
+                    uploadInput.trigger('click');
+                });
+
+                // 文件选择后触发上传
+                uploadInput.on('change', function() {
+                    let file = this.files[0];
+                    if (file) {
+                        let formData = new FormData();
+                        formData.append('file', file);
+                        formData.append('instruction_id', currentInstructionId);
+                        formData.append('instruction_text', currentInstructionText);
+
+                        // 显示上传中提示
+                        addMessage({
+                            messageType: "text",
+                            headIcon: "/static/student.png",
+                            name: "{{username}}",
+                            position: "right",
+                            html: "正在上传中......"
+                        });
+
+                        $.ajax({
+                            url: '/student/upload_document',
+                            type: 'POST',
+                            data: formData,
+                            contentType: false,
+                            processData: false,
+                            success: function(response) {
+                                if (response.success) {
+                                    addMessage({
+                                        messageType: "text",
+                                        headIcon: "/static/student.png",
+                                        name: "{{username}}",
+                                        position: "right",
+                                        html: "文档已上传成功"
+                                    });
+                                    // 上传成功后移除上传按钮和输入框
+                                    uploadButton.remove();
+                                    uploadInput.remove();
+                                } else {
+                                    addMessage({
+                                        messageType: "text",
+                                        headIcon: "/static/teacher.jpg",
+                                        name: "任务小助手",
+                                        position: "left",
+                                        html: "上传失败: " + response.result
+                                    });
+                                    console.error('文档上传失败:', response.result);
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                addMessage({
+                                    messageType: "text",
+                                    headIcon: "/static/teacher.jpg",
+                                    name: "任务小助手",
+                                    position: "left",
+                                    html: "好滴！感谢同学！"
+                                });
+                                console.error('请求出错:', error);
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    }
+});
+</script>
+<script>
+// 发送指令回复
+$("#send_instruction_reply").on('click', function() {
+    let input = $("#chatinput"); // 假设回复输入框的 id 是 chatinput
+    let reply_text = input.text();
+    console.log('Instruction ID:', currentInstructionId); // 检查 instruction_id 的值
+    if (currentInstructionId) {
+        $.ajax({
+            url: '/student/receive_instruction_reply',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                instruction_id: currentInstructionId,
+                reply_text: reply_text,
+                instruction_text: currentInstructionText // 添加指令内容
+            }),
+            success: function(response) {
+                if (response.success) {
+                    // 显示学生的回复
+                    addMessage({
+                        messageType: "text",
+                        headIcon: "/static/student.png",
+                        name: "{{username}}",
+                        position: "right",
+                        html: reply_text
+                    });
+                    input.text("");
+
+                    // 显示小助手的回复
+                    addMessage({
+                        messageType: "text",
+                        headIcon: "/static/teacher.jpg", // 假设小助手的头像路径
+                        name: "任务小助手",
+                        position: "left",
+                        html: response.result
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('请求出错:', error);
+            }
+        });
+    }
+});
+
+</script>
+
+
+
+    <!--    消息推送-->
+    <script>
+        layui.use(['layer', 'form'], function () {
+            var layer = layui.layer;
+            var form = layui.form;
+
+            // 加载消息列表
+            function loadMessages() {
+                $.ajax({
+                    url: '/student/messages',
+                    type: 'GET',
+                    success: function (response) {
+                        var messages = response.messages;
+                        var messageBody = $('#message-body');
+                        messageBody.empty();
+                        messages.forEach(function (message) {
+                            var tr = $('<tr></tr>');
+                            tr.append('<td>' + message.title + '</td>');
+                            tr.append('<td>' + message.published_at + '</td>');
+                            var td = $('<td></td>');
+                            var detailButton = $('<button class="layui-btn layui-btn-sm layui-btn-normal">查看详情</button>');
+                            detailButton.on('click', function () {
+                                layer.alert('内容：' + message.content);
+                            });
+                            td.append(detailButton);
+                            tr.append(td);
+                            messageBody.append(tr);
+                        });
+                    },
+                    error: function () {
+                        layer.msg('加载消息失败');
+                    }
+                });
+            }
+
+            // 页面加载时加载消息列表
+            $(document).ready(function () {
+                loadMessages();
+            });
+        });
+    </script>
+    <!--问题答疑-->
+    <script>
+    // student.html
+$(document).ready(function() {
+    // 获取学生的私信答疑数据并渲染表格
+    function getStudentPrivateMessages() {
+        let username = '{{ username }}'; // 假设 username 是当前学生的用户名
+        console.log('尝试获取学生 ' + username + ' 的私信答疑信息');
+        $.ajax({
+            url: '/get_student_private_messages',
+            type: 'GET',
+            data: { username: username },
+            success: function(response) {
+                console.log('收到响应数据:', response);
+                let tbody = $('#student-private-message-body');
+                tbody.empty();
+                if (response.messages) {
+                    response.messages.forEach(function(message) {
+                        let row = `<tr>
+                            <td>${message.question}</td>
+                            <td>${message.answer || '未回复'}</td>
+                        </tr>`;
+                        tbody.append(row);
+                    });
+                } else {
+                    console.error('响应数据中缺少 messages 字段');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('请求出错:', error);
+                console.log('响应状态:', xhr.status);
+                console.log('响应文本:', xhr.responseText);
+            }
+        });
+    }
+
+    // 发送私信
+    $('#send-private-message').on('click', function() {
+        let username = '{{ username }}';
+        let question = $('#private-message-input').val();
+        if (question) {
+            $.ajax({
+                url: '/send_private_message',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    student_name: username,
+                    question: question
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        $('#private-message-input').val('');
+                        getStudentPrivateMessages();
+                    } else {
+                        alert('发送私信失败');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('请求出错:', error);
+                }
+            });
+        } else {
+            alert('请输入问题');
+        }
+    });
+
+    // 页面加载时获取学生的私信数据
+    getStudentPrivateMessages();
+});
+    </script>
+    <!--    链接跳转-->
+    <script>
+        document.getElementById('myLink').addEventListener('click', function (event) {
+<!--            alert('链接被点击了!');-->
+        });
+    </script>
+<!-- 个性化推荐 -->
+
+<script>
+    $(document).ready(function () {
+        // 点击框框获取随机问题
+        $('.question-box').click(function () {
+            let tableName = $(this).data('table');
+            $.get(`/get_questions/${tableName}`, function (data) {
+                let questions = data.questions;
+                let questionList = $('#question-list');
+                questionList.empty();
+                questions.forEach(function (q, index) {
+                    // 为每个问题和输入框添加样式类
+                    questionList.append(`
+                        <div class="question-item">
+                            <div class="question-row">
+                                <span class="question-number">${index + 1}.</span>
+                                <span class="question-text">${q.question}\n</span>
+                            </div>
+                            <div class="answer-row">
+                                <input type="text" id="answer-${q.id}" class="answer-input" placeholder="说说你的想法~">
+                            </div>
+                        </div>
+                    `);
+                });
+            });
+        });
+
+        // 点击提交答案按钮
+        $('#submit-answers').click(function () {
+            let questions = [];
+            let answers = [];
+            $('#question-list .question-item').each(function () {
+                let question = $(this).find('.question-text').text();
+                let answer = $(this).find('input').val();
+                questions.push(question);
+                answers.push(answer);
+            });
+
+            $.ajax({
+                url: '/get_personalized_suggestion',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    questions: questions,
+                    answers: answers
+                }),
+                success: function (data) {
+                    let resultSection = $('#result-section');
+                    resultSection.empty();
+                    if (data.suggestion) {
+                        resultSection.append(`<p class="suggestion">个性化建议: ${data.suggestion}</p>`);
+                    } else {
+                        resultSection.append('<p>未获取到有效的个性化建议，请稍后重试。</p>');
+                    }
+                },
+                error: function () {
+                    alert('提交答案失败，请稍后重试。');
+                }
+            });
+        });
+    });
+</script>
+    <!--指导-->
+    <script>
+       $(document).ready(function () {
+        // 点击标签切换内容
+        $('.tab-item').click(function () {
+            console.log('Tab item clicked'); // 添加调试信息
+            // 移除所有标签的 active 类
+            $('.tab-item').removeClass('active');
+            // 为当前点击的标签添加 active 类
+            $(this).addClass('active');
+
+            // 获取要显示的面板 ID
+            var target = $(this).data('target');
+            // 隐藏所有面板
+            $('.tab-pane').removeClass('active');
+            // 显示目标面板
+            $('#' + target).addClass('active');
+        });
+
+          // 学业规划提交按钮点击事件
+        $('#study-submit').click(function () {
+            var grade = $('#study-grade').val();
+            var major = $('#study-major').val();
+            var mbti = $('#mbti').val();
+            var xingzuo = $('#xingzuo').val();
+            var interests = $('#study-interests').val();
+            var careerGoal = $('#career-goal').val();
+            var timeRange = $('#time-range').val();
+            var specialRequirements = $('#special-requirements').val();
+
+            if (grade && major && mbti && xingzuo && interests) {
+                $('#study-result').text('正在生成学业规划，请稍候...');
+                $.ajax({
+                    url: '/study_plan_guide',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        grade: grade,
+                        major: major,
+                        mbti: mbti,
+                        xingzuo: xingzuo,
+                        interests: interests,
+                        careerGoal: careerGoal,
+                        timeRange: timeRange,
+                        specialRequirements: specialRequirements
+                    }),
+                    success: function (response) {
+                        if (response.plan) {
+                            $('#study-result').html(response.plan);
+                        } else {
+                            $('#study-result').text('生成学业规划失败，请稍后重试。');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $('#study-result').text('生成学业规划失败，请稍后重试。');
+                        console.error('请求出错:', error);
+                    }
+                });
+            } else {
+                $('#study-result').text('请填写完整的信息。');
+            }
+        });
+              // 心理疏导提交按钮点击事件
+        $('#counseling-submit').click(function () {
+            var problemType = $('#problem-type').val();
+            var problem = $('#counseling-problem').val();
+            var urgencyLevel = $('#urgency-level').val();
+    <!--        var communicationMethod = $('#communication-method').val();-->
+
+            if (problem) {
+                $('#counseling-result').text('正在获取心理疏导建议...');
+                $.ajax({
+                    url: '/psychological_counseling',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        problemType: problemType,
+                        problem: problem,
+                        urgencyLevel: urgencyLevel,
+    <!--                    communicationMethod: communicationMethod-->
+                    }),
+                    success: function (response) {
+                        if (response.advice) {
+                            $('#counseling-result').html(response.advice);
+                        } else {
+                            $('#counseling-result').text('获取心理疏导建议失败，请稍后重试。');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $('#counseling-result').text('获取心理疏导建议失败，请稍后重试。');
+                        console.error('请求出错:', error);
+                    }
+                });
+            } else {
+                $('#counseling-result').text('请填写心理问题描述。');
+            }
+        });
+        });
+    </script>
+
+<!--鼠标文字特效-->
+ <script>
+        /* 鼠标点击特效 */
+        var span_idx = 0;
+        jQuery(document).ready(function($) {
+            $("body").click(function(e) {
+                var tt = new Array("祝你每天都开心！","富强", "民主", "文明", "和谐","自由","平等", "公正", "法治", "爱国","敬业", "诚信", "友善");
+                var $span_i = $("<span>").text(tt[span_idx]);
+
+                span_idx = (span_idx + 1) % tt.length;
+                var x = e.pageX,
+                    y = e.pageY;
+                $span_i.css({
+                    "z-index": 9999999,
+                    "top": y - 20,
+                    "left": x,
+                    "position": "absolute",
+                    "font-weight": "bold",
+                    "color": "#ff6651"
+                });
+                $("body").append($span_i);
+                $span_i.animate({
+                    "top": y - 180,
+                    "opacity": 0
+                }, 1500, function() {
+                    $span_i.remove();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

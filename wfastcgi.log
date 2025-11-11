@@ -1,0 +1,10 @@
+2025-03-07 19:16:42.950905: wfastcgi.py will restart when files in D:\five\llm_knowledge\ are changed: .*((\.py)|(\.config))$
+2025-03-07 19:16:42.963923: wfastcgi.py 3.0.0 initialized
+2025-03-07 19:23:39.888871: Unhandled exception in wfastcgi.py: Traceback (most recent call last):
+  File "D:\python\Python310\lib\site-packages\wfastcgi.py", line 774, in main
+    record = read_fastcgi_record(fcgi_stream)
+  File "D:\python\Python310\lib\site-packages\wfastcgi.py", line 158, in read_fastcgi_record
+    data = stream.read(8)     # read record
+OSError: [Errno 22] Invalid argument
+2025-03-07 19:23:39.904869: Running on_exit tasks
+2025-03-07 19:23:39.916871: wfastcgi.py 3.0.0 closed

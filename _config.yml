@@ -1,0 +1,18 @@
+live2d:
+  enable: true
+  scriptFrom: local
+  pluginRootPath: live2dw/
+  pluginJsPath: lib/
+  pluginModelPath: assets/
+  tagMode: false
+  log: false
+  model:
+    use: live2d-widget-model-wanko
+  display:
+    position: left
+    width: 100
+    height: 250
+  mobile:
+    show: false
+  react:
+    opacity: 0.7

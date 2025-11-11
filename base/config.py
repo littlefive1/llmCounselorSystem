@@ -1,9 +1,23 @@
+import os
+from flask_sqlalchemy import SQLAlchemy
+
+from bucket import Bucket
+
+
 class Config:
     def __init__(self):
-        self.zhipu_api_base= "https://open.bigmodel.cn/api/paas/v4/"
-        self.zhipu_api_key = "a78bb1b9e54c4b18bb032fd6e67c81ff.OXrfQz9YeCuXisNv"
+        self.zhipu_api_base = "https://open.bigmodel.cn/api/paas/v4/"
+        self.zhipu_api_key = "xxx"#需替换为自己的api
 
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///users.db'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-#LLM_BASE_URL=https://open.bigmodel.cn/api/paas/v4/
-#LLM_API_KEY=8cb803cc363841ab8d0e31849b32b8b5.JUiRf1JJBA4C4pFL
-#MODEL_NAME=glm-4
+# 其他配置
+EMBEDDING = 'embedding'
+# 本地minio登录IP地址和账号密码
+minio_address = "xxx"
+minio_admin = "xxx"
+minio_password = "xxxxx"
+bucket = Bucket(minio_address=minio_address,
+                minio_admin=minio_admin,
+                minio_password=minio_password)

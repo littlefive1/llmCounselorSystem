@@ -12,7 +12,7 @@ class Embedding:
     # 添加新文本
     def add_text(self, content: str, url: str):
         # 明确使用 learning_agent 来调用 embedding 方法
-        embedding = self._llm.learning_agent.embedding(content)
+        embedding = self._llm.help_agent.embedding(content)
         self.__db.add_text(content, embedding, {"url": url})
 
     # 文本查询

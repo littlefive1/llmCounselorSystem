@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>智能辅导员-管理员界面</title>
+    <link rel="icon" href="/static/inform.svg" type="image/svg">
+    <!-- 两个任选一个 github pages -->
+    <link type="text/css" href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat.min.css"
+          rel="stylesheet"/>
+    <link type="text/css"
+          href="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/css/litewebchat_input.min.css"
+          rel="stylesheet"/>
+    <!-- 引入 layui.css -->
+    <link rel="stylesheet" href="//unpkg.com/layui@2.6.8/dist/css/layui.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+             border-radius: 10px; /* 添加圆角 */
+        }
+#private-message-section, #student-private-message-section {
+    padding: 20px;
+}
+
+#private-message-table, #student-private-message-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#private-message-table th, #private-message-table td,
+#student-private-message-table th, #student-private-message-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+#private-message-table th, #student-private-message-table th {
+    background-color: #f2f2f2;
+}
+        /* 手动指定其父容器大小 */
+        .lite-chatmaster {
+            height: 100%;
+            width: 100%;
+             border-radius: 10px; /* 添加圆角 */
+        }
+
+     .layui-tab-item {
+            height: 100%; /* 每个 tab 项高度占满父容器 */
+            display: none; /* 默认隐藏 tab 项 */
+        }
+                .layui-tab-item.layui-show {
+            display: block; /* 显示当前选中的 tab 项 */
+        }
+        /* 修改布局，让 tab 部分占 偏右 */
+       .layui-tab {
+        width: 85%;
+        margin-left: 5%; /* 原本是5%，这里调小 */
+        margin-right: 5%; /* 原本没有设置，这里添加并适当调整 */
+         border-radius: 10px; /* 添加圆角 */
+}
+
+        /* 修改 tab 标题为竖向排列 */
+        .layui-tab-title {
+            display: flex;
+            flex-direction: column;
+            width: 200px; /* 侧边栏宽度变宽 */
+            float: left;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+             /* 清新的天空蓝色 */
+            background-color: #87CEEB;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            padding-top: 20px; /* 增加顶部内边距 */
+            border-radius: 10px; /* 添加圆角 */
+        }
+
+        .layui-tab-title li {
+            width: 100%;
+            text-align: center;
+            padding: 15px 0; /* 增加菜单项的内边距 */
+            cursor: pointer;
+            color: #fff; /* 菜单字体颜色设置为白色 */
+            font-family: "Microsoft YaHei", sans-serif; /* 菜单字体设置为微软雅黑 */
+            font-size:20px;
+            transition: background-color 0.3s ease; /* 添加过渡效果，使点击更流畅 */
+            border-radius: 10px; /* 添加圆角 */
+            text-decoration: none !important;
+        }
+
+        .layui-tab-title li:hover {
+            background-color: #64B5F6; /* 鼠标悬停时的背景颜色 */
+             border-radius: 10px; /* 添加圆角 */
+             text-decoration: none !important;
+        }
+
+        /* 内容区域 */
+        .layui-tab-content {
+            flex: 1; /* 内容区域占满剩余空间 */
+            height: 100%; /* 内容区域高度占满父容器 */
+            padding: 15px 0px; /* 内容区域添加 20px 的内边距 */
+            box-sizing: border-box; /* 使内边距包含在宽度和高度内 */
+            overflow-y: auto; /* 内容区域在垂直方向上出现溢出时显示滚动条 */
+            margin-left: 250px; /* 与侧边栏宽度对应 */
+            border-radius: 10px; /* 为内容区域添加 10px 的圆角 */
+            font-size:20px; /*按钮大小*/
+        }
+        /* 侧边栏头像和名字 */
+        .sidebar-header {
+            display: flex; /* 使用 flex 布局 */
+            flex-direction: column; /* 使子元素垂直排列 */
+            align-items: center; /* 子元素在交叉轴上居中对齐 */
+            margin-bottom: 30px; /* 底部外边距为 30px */
+        }
+        .sidebar-header img {
+            width: 100px; /* 头像宽度为 100px */
+            height: 100px; /* 头像高度为 100px */
+            border-radius: 50%; /* 头像设置为圆形 */
+            margin-bottom: 15px; /* 头像底部外边距为 15px */
+            border: 3px solid #fff; /* 头像添加 3px 白色边框 */
+        }
+
+        .sidebar-header h3 {
+            color: #000; /* 名字文字颜色为白色 */
+            font-size: 20px; /* 名字文字大小为 20px */
+            margin-bottom: 10px; /* 名字底部外边距为 10px */
+        }
+
+        .sidebar-divider {
+            width: 80%;
+            height: 1px;
+            background-color: #fff;
+            margin: 0 auto;
+        }
+
+
+               .message-container {
+                border: 1px solid #ccc;
+                border-radius: 5px;
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+
+            .title-box {
+                background-color: #f0f0f0;
+                padding: 5px;
+                margin-bottom: 5px;
+            }
+
+            .content-box {
+                background-color: #f9f9f9;
+                padding: 5px;
+                margin-bottom: 5px;
+            }
+
+            .message-actions {
+                text-align: right;
+            }
+
+<!--        -->
+         .lite-chatbox {
+            height: 300px;
+            border: 1px solid #ccc;
+            overflow-y: auto;
+        }
+
+       .lite-chatinput {
+            margin-top: 10px;
+        }
+
+       .editor {
+            border: 1px solid #ccc;
+            padding: 5px;
+        }
+
+       .send {
+            margin-right: 5px;
+        }
+      #instruction-results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#instruction-results-table th, #instruction-results-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+#instruction-results-table th {
+    background-color: #f2f2f2;
+}
+
+#analysis-results {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+
+
+  /* 新增查看进度表格样式 */
+        #progress-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #progress-table th, #progress-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        #progress-table th {
+            background-color: #f2f2f2;
+        }
+}
+
+
+    </style>
+<!--    查看进度-->
+    <style>
+        /* 查看进度板块样式 */
+#instruction-list {
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#instruction-details {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 5px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#instruction-details h4 {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+#instruction-details p {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+#instruction-results-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+#instruction-results-table th,
+#instruction-results-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+#instruction-results-table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+#instruction-results-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+#instruction-results-table tbody tr:hover {
+    background-color: #e8e8e8;
+}
+
+#analyze-results-button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#analyze-results-button:hover {
+    background-color: #0056b3;
+}
+
+#analysis-results {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+    </style>
+<!--    爱心特效-->
+    <style>
+      .heart{
+            width: 10px;
+            height: 10px;
+            position: fixed;
+            background: #f00;
+            transform: rotate(45deg);
+            -webkit-transform: rotate(45deg);
+            -moz-transform: rotate(45deg);
+        }
+      .heart:after,
+      .heart:before{
+            content: '';
+            width: inherit;
+            height: inherit;
+            background: inherit;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            -moz-border-radius: 50%;
+            position: absolute;
+        }
+      .heart:after{
+            top: -5px;
+        }
+      .heart:before{
+            left: -5px;
+        }
+    </style>
+<!--动漫人物-->
+		<script type="text/javascript"
+			src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js?_=1557308476616">		</script>
+		<script type="text/javascript">
+			L2Dwidget.init({
+        "model": {
+　　　　　　　//jsonpath控制显示那个小萝莉模型，
+			//(切换模型需要改动)
+            jsonPath: "https://unpkg.com/live2d-widget-model-koharu@1.0.5/assets/koharu.model.json",
+            "scale": 1
+        },
+        "display": {
+            "position": "right", //看板娘的表现位置
+            "width": 150,  //小萝莉的宽度
+            "height": 300, //小萝莉的高度
+            "hOffset": 0,
+            "vOffset": -20
+        },
+        "mobile": {
+            "show": true,
+            "scale": 0.5
+        },
+        "react": {
+            "opacityDefault": 0.7,
+            "opacityOnHover": 0.2,
+            "clickable": false, // 开启点击交互
+            "draggable": true  // 开启拖动功能
+        }
+    });
+
+		</script>
+</head>
+
+<body>
+<div class="layui-tab layui-tab-brief" lay-filter="docDemoTabBrief" style="height: 100%">
+    <ul class="layui-tab-title">
+        <!-- 侧边栏头像和名字 -->
+        <div class="sidebar-header">
+            <img src="{{ url_for('static', filename='dy.png') }}" alt="辅导员头像">
+            <h3>辅导员</h3>
+            <div class="sidebar-divider"></div>
+        </div>
+        <li>设置任务</li>
+        <li>查看进度</li>
+        <li>数据爬取</li>
+        <li>数据管理</li>
+        <li>发布通知</li>
+        <li>私信答疑</li>
+        <li>文件管理</li>
+
+    </ul>
+    <div class="layui-tab-content" style="height: 90%">
+        <!--            聊天-->
+        <div class="layui-tab-item layui-show">
+            <!-- 父容器 -->
+            <div class="lite-chatmaster">
+                <!-- 聊天栏 -->
+                <div class="lite-chatbox" float="left"></div>
+                <!-- 输入框 -->
+                <<div class="lite-chatinput">
+                    <!-- 分界线 -->
+                    <hr class="boundary"/>
+                    <!-- 指令类型选择框 -->
+                    <select id="instruction-type">
+                        <option value="投票">投票</option>
+<!--                        <option value="收集信息">收集信息</option>-->
+                        <option value="问卷调查">问卷调查</option>
+                        <option value="提交文档">提交文档</option>
+<!--                        <option value="下载文件">下载文件</option>-->
+                        <option value="其他">其他</option>
+                    </select>
+                    <!-- 文字输入框 -->
+                    <div aria-label="input area" id="chatinput" class="editor chatinput" contenteditable="true"
+                         placeholder="输入指令，如：让学生投票：关于XXX问题" rel="editor"></div>
+                    <button class="send" id="send_message">发送指令</button>
+                    <button class="send" id="clear_context">清除上下文</button>
+                </div>
+            </div></div>
+        <!-- 查看进度 -->
+     <div class="layui-tab-item">
+    <h3 style="font-size: 24px; color: #333; margin-bottom: 20px;">查看进度</h3>
+    <div id="instruction-list" style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; background-color: #f9f9f9; margin-bottom: 20px;">
+        <!-- 指令列表将通过 JavaScript 动态添加 -->
+    </div>
+    <div id="instruction-details" style="border: 1px solid #ddd; padding: 20px; border-radius: 5px; background-color: #fff;">
+        <h4 style="font-size: 20px; color: #333; margin-bottom: 10px;">指令详情</h4>
+        <p style="font-size: 16px; color: #666; margin-bottom: 5px;"><strong>指令 ID:</strong> <span id="instruction-id"></span></p>
+        <p style="font-size: 16px; color: #666; margin-bottom: 5px;"><strong>指令内容:</strong> <span id="instruction-text"></span></p>
+        <p style="font-size: 16px; color: #666; margin-bottom: 20px;"><strong>指令类型:</strong> <span id="instruction-type-display"></span></p>
+        <h4 style="font-size: 20px; color: #333; margin-bottom: 10px;">学生回复</h4>
+        <table id="instruction-results-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #ddd; padding: 10px; background-color: #f2f2f2; text-align: left;">学生姓名</th>
+                    <th style="border: 1px solid #ddd; padding: 10px; background-color: #f2f2f2; text-align: left;">回复内容</th>
+                </tr>
+            </thead>
+            <tbody id="instruction-results-body">
+                <!-- 数据将在这里渲染 -->
+            </tbody>
+        </table>
+        <button id="analyze-results-button" style="margin-top: 20px; padding: 10px 20px; background-color: #007BFF; color: #fff; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;">分析结果</button>
+        <div id="analysis-results" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background-color: #f9f9f9;">
+            <!-- 分析结果将在这里显示 -->
+        </div>
+    </div>
+</div>
+        <!--            爬虫-->
+        <div class="layui-tab-item">
+            <form class="layui-form" action="javascript:void(0)">
+                <div class="layui-form-item"><label class="layui-form-label">网址</label>
+                    <div class="layui-input-block"><input type="text" name="url" placeholder="输入爬取的网址"
+                                                          autocomplete="off" class="layui-input"></div>
+                </div>
+                <div class="layui-form-item"><label class="layui-form-label">爬取元素id</label>
+                    <div class="layui-input-block"><input type="text" name="id" placeholder="HTML标签的id值"
+                                                          autocomplete="off" class="layui-input"></div>
+                </div>
+                <div class="layui-form-item"><label class="layui-form-label">文本</label>
+                    <div class="layui-input-block"><textarea style="height: 400px" id="text-content" name="content"
+                                                             placeholder="请输入内容" class="layui-textarea"></textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button class="layui-btn" lay-submit lay-filter="web">爬取网页</button>
+                        <button class="layui-btn" lay-submit lay-filter="text">添加文本</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!--            爬虫管理-->
+        <div class="layui-tab-item">
+            <table id="data-list" lay-filter="test"></table>
+        </div>
+        <!--            发布通知-->
+        <div class="layui-tab-item layui-show" id="message-list-container">
+            <button id="add-message-button" class="layui-btn">发布通知</button>
+            <div id="message-list"></div>
+        </div>
+        <!-- 私信答疑 -->
+        <div id="private-message-section" class="layui-tab-item">
+    <table id="private-message-table" class="layui-table">
+        <thead>
+            <tr>
+                <th>学生姓名</th>
+                <th>问题</th>
+                <th>回复</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="private-message-body">
+            <!-- 数据将通过 JavaScript 动态添加 -->
+        </tbody>
+    </table>
+</div>
+      <!-- 文件管理 -->
+      <div class="layui-tab-item">
+    <h3>文件管理</h3>
+    <table id="file-table" class="layui-table" lay-filter="file-table">
+        <thead>
+            <tr>
+                <th lay-data="{type: 'checkbox'}"></th>
+                <th lay-data="{field: 'student_name', width: 150}">学生姓名</th>
+                <th lay-data="{field: 'file_name', width: 300}">文件名</th>
+                <th lay-data="{toolbar: '#download-bar', width: 150}">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- 数据将通过 JavaScript 动态添加 -->
+        </tbody>
+    </table>
+    <button id="download-selected-button" class="layui-btn">下载选中文件</button>
+</div>
+
+
+    </div>
+</div>
+
+<!-- 引入 layui.js -->
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="//unpkg.com/layui@2.6.8/dist/layui.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/js/litewebchat_input.min.js"></script>
+<!-- 渲染 -->
+<script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/dist/js/litewebchat_render.min.js"></script>
+<!-- 抽离的聊天信息组件 -->
+<!--<script src="https://cdn.jsdelivr.net/gh/MorFansLab/LiteWebChat_Frame/lite-chatbox.min.js"></script>-->
+
+
+<!--聊天-->
+<script type="text/html" id="content-bar">
+  <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+ <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+<script>
+ var socket = io.connect('http://' + document.domain + ':' + location.port);
+  const htmls = [{
+            messageType: "text",
+            headIcon: "/static/teacher.jpg",
+            name: "辅导员",
+            position: "left",
+            html: "管理员你好~我是你的专属小助手，可以给我发布任务哦~"
+        }];
+         function addMessage(message) {
+      htmls.push(message)
+      beforeRenderingHTML(htmls, ".lite-chatbox");
+  }
+  function sendPostRequest(url, data, success) {
+      $.ajax({ type: "POST", url: url,
+        data: JSON.stringify(data), // 将 JSON 数据转换为字符串
+        contentType: "application/json", // 指定请求的内容类型为 JSON
+        dataType: "json", // 指定响应的内容类型为 JSON
+        success: success
+      });
+  }
+  beforeRenderingHTML(htmls, ".lite-chatbox");
+
+// 发送指令
+// 根据指令类型显示或隐藏文件夹名称输入框
+$('#instruction-type').on('change', function() {
+    if ($(this).val() === '提交文档') {
+        $('#folder-name-input').show();
+    } else {
+        $('#folder-name-input').hide();
+    }
+});
+
+// 发送指令
+$("#send_message").on('click', function() {
+    let input = $("#chatinput");
+    let instruction = input.text();
+    let instructionType = $('#instruction-type').val();
+    let folderName = $('#folder-name').val();
+    $.ajax({
+        url: '/admin/send_instruction',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ instruction: instruction, instruction_type: instructionType }),
+        success: function(response) {
+            addMessage({
+                messageType: "text",
+                headIcon: "/static/teacher.jpg",
+                name: "任务小助手",
+                position: "left",
+                html: response.result
+            });
+        },
+        error: function(xhr, status, error) {  // 添加错误处理
+            console.error('请求出错:', error);
+        }
+    });
+    addMessage({
+        messageType: "text",
+        headIcon: "/static/student.png",
+        name: "管理员",
+        position: "right",
+        html: instruction
+    });
+    input.text("");
+});
+
+  // 接收学生的回复
+        socket.on('student_reply', function(data) {
+            // 显示学生的回复
+            console.log('学生回复:', data.message);
+        });
+ // 用于存储 URL 及对应的文本内容
+  let urlTextList = [];
+  // 爬取网页
+  layui.use(['form', 'table'], function() {
+      var form = layui.form;
+      var table = layui.table;
+
+      // 网页数据
+      form.on('submit(web)', function (data) {
+          sendPostRequest("/content/web", data.field, function(response) {
+              layer.msg("爬取成功");
+              $('#text-content').val(response.content);
+              // 将 URL 和文本内容存储到列表中
+              urlTextList.push({
+                  url: data.field.url,
+                  text: response.content
+              });
+              // 重新渲染表格
+              table.reload('urlTextTable', {
+                  data: urlTextList
+              });
+          })
+          return true
+      })
+
+      // 普通文本
+      form.on('submit(text)', function (data) {
+          sendPostRequest("/content/text", data.field, function(response) {
+              layer.msg("添加成功");
+              $('#text-content').val("");
+          })
+          return true
+      })
+
+      // 渲染存储 URL 和文本内容的表格
+      table.render({
+          elem: '#urlTextTable',
+          id: "urlTextTable",
+          data: urlTextList,
+          cols: [[
+              {field: 'url', title: 'URL', width: 200},
+              {field: 'text', title: '文本内容'}
+          ]]
+      });
+
+      // 表格渲染
+      table.render({elem: '#data-list', id: "data", url: '/db/get',page: true ,cols: [[
+          {field: 'id', title: 'ID', width:80},
+          {field: 'content', title: '内容'},
+          {field: 'url', title: 'url', width:80},
+          {fixed: 'right', width:150, align:'center', toolbar: '#content-bar'}
+      ]]});
+
+      //工具条事件
+      table.on('tool(test)', function(obj) {
+          console.log(obj)
+          let data = obj.data;
+          if (obj.event === 'del') {
+              $.ajax({ type: "GET", url: `db/delete?id=${data.id}`, success: () => {
+                  table.reload('data', {})
+              }});
+          }
+      })
+  });
+</script>
+
+<!--获取指令结果-->
+<script>
+    // 加载指令列表
+    function loadInstructions() {
+        $.ajax({
+            url: '/admin/get_all_instructions',
+            type: 'GET',
+            success: function (response) {
+                var instructionList = $('#instruction-list');
+                instructionList.empty();
+                response.instructions.forEach(function (instruction) {
+                    var instructionItem = $('<div class="instruction-item"></div>');
+                    instructionItem.append(`<p><strong>指令 ID:</strong> ${instruction.id}</p>`);
+                    instructionItem.append(`<p><strong>指令内容:</strong> ${instruction.instruction_text}</p>`);
+                    instructionItem.on('click', function () {
+                        showInstructionDetails(instruction.id);
+                    });
+                    instructionList.append(instructionItem);
+                });
+            },
+            error: function () {
+                layer.msg('加载指令列表失败');
+            }
+        });
+    }
+
+    // 显示指令详情
+    function showInstructionDetails(instructionId) {
+        $.ajax({
+            url: `/admin/get_instruction_results/${instructionId}`,
+            type: 'GET',
+            success: function (response) {
+                $('#instruction-id').text(instructionId);
+                $('#instruction-text').text(response.instruction.instruction_text);
+                $('#instruction-type-display').text(response.instruction.instruction_type);
+                var tableBody = $('#instruction-results-body');
+                tableBody.empty();
+                response.results.forEach(function (result) {
+                    var row = `<tr>
+                        <td>${result.username}</td>
+                        <td>${result.reply_text}</td>
+                    </tr>`;
+                    tableBody.append(row);
+                });
+                $('#instruction-details').show();
+            },
+            error: function () {
+                layer.msg('加载指令详情失败');
+            }
+        });
+    }
+    // 分析结果
+    $('#analyze-results-button').on('click', function () {
+        var instructionId = $('#instruction-id').text();
+        if (instructionId) {
+            $.ajax({
+                url: `/admin/analyze_instruction_results/${instructionId}`,
+                type: 'GET',
+                success: function (response) {
+                    $('#analysis-results').html(`<p>分析结果: ${response.analysis}</p>`);
+                },
+                error: function () {
+                    $('#analysis-results').html('分析结果时出错，请稍后再试。');
+                }
+            });
+        }
+    });
+
+
+    // 页面加载时加载指令列表
+    $(document).ready(function () {
+        loadInstructions();
+    });
+    </script>
+
+<!--    爬取网页-->
+<script>
+    function sendPostRequest(url, data, callback) {
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: JSON.stringify(data),
+            contentType: 'application/json',
+            success: function(response) {
+                callback(response);
+            },
+            error: function(error) {
+                console.error('请求出错:', error);
+                layer.msg('请求出错，请稍后重试');
+            }
+        });
+    }
+</script>
+<!--    发布通知-->
+<script>
+    layui.use(['layer', 'form'], function () {
+        var layer = layui.layer;
+        var form = layui.form;
+
+        // 添加消息按钮点击事件
+        $('#add-message-button').on('click', function () {
+            layer.prompt({
+                title: '输入消息标题',
+                formType: 0,
+            }, function (title, index) {
+                layer.prompt({
+                    title: '输入消息内容',
+                    formType: 2,
+                }, function (content, index2) {
+                    $.ajax({
+                        url: '/admin/push_message',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ title: title, content: content }),
+                        success: function (response) {
+                            if (response.success) {
+                                layer.msg('消息推送成功');
+                                loadMessages();
+                            } else {
+                                layer.msg(response.message);
+                            }
+                        },
+                        error: function () {
+                            layer.msg('消息推送失败');
+                        }
+                    });
+                    layer.close(index);
+                    layer.close(index2);
+                });
+            });
+        });
+
+ // 加载消息列表
+function loadMessages() {
+$.ajax({
+    url: '/admin/messages',
+    type: 'GET',
+    success: function (response) {
+        // 获取消息列表数据
+        var messages = response.messages;
+        // 获取消息列表容器元素
+        var messageList = $('#message-list');
+
+        // 清空消息列表容器
+        messageList.empty();
+
+        // 遍历消息列表数据
+        messages.forEach(function (message) {
+            // 创建消息项的外层容器，作为一个框框
+            var messageContainer = $('<div class="message-container"></div>');
+
+            // 创建消息项容器
+            var messageItem = $('<div class="message-item"></div>');
+
+            // 创建标题框
+            var titleBox = $('<div class="title-box"></div>');
+            titleBox.append('<p><strong>标题：</strong>' + message.title + '</p>');
+            messageItem.append(titleBox);
+
+            // 创建内容框
+            var contentBox = $('<div class="content-box"></div>');
+            contentBox.append('<p><strong>内容：</strong>' + message.content + '</p>');
+            messageItem.append(contentBox);
+
+            // 创建操作按钮容器
+            var actions = $('<div class="message-actions"></div>');
+
+            // 添加修改按钮
+            actions.append('<button class="layui-btn layui-btn-sm" onclick="editMessage(' + message.id + ')">修改</button>');
+
+            // 添加删除按钮
+            actions.append('<button class="layui-btn layui-btn-sm layui-btn-danger" onclick="deleteMessage(' + message.id + ')">删除</button>');
+
+            // 将操作按钮容器添加到消息项容器中
+            messageItem.append(actions);
+
+            // 将消息项容器添加到外层容器中
+            messageContainer.append(messageItem);
+
+            // 将外层容器添加到消息列表容器中
+            messageList.append(messageContainer);
+        });
+    },
+    error: function () {
+        // 错误处理，显示加载失败提示
+        layer.msg('加载消息失败');
+    }
+});
+}
+
+        // 修改消息
+        window.editMessage = function (messageId) {
+            layer.prompt({
+                title: '输入新的消息标题',
+                formType: 0,
+            }, function (title, index) {
+                layer.prompt({
+                    title: '输入新的消息内容',
+                    formType: 2,
+                }, function (content, index2) {
+                    $.ajax({
+                        url: '/admin/update_message/' + messageId,
+                        type: 'PUT',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ title: title, content: content }),
+                        success: function (response) {
+                            if (response.success) {
+                                layer.msg('消息更新成功');
+                                loadMessages();
+                            } else {
+                                layer.msg(response.message);
+                            }
+                        },
+                        error: function () {
+                            layer.msg('消息更新失败');
+                        }
+                    });
+                    layer.close(index);
+                    layer.close(index2);
+                });
+            });
+        };
+
+        // 删除消息
+        window.deleteMessage = function (messageId) {
+            layer.confirm('确定要删除这条消息吗？', function (index) {
+                $.ajax({
+                    url: '/admin/delete_message/' + messageId,
+                    type: 'DELETE',
+                    success: function (response) {
+                        if (response.success) {
+                            layer.msg('消息删除成功');
+                            loadMessages();
+                        } else {
+                            layer.msg(response.message);
+                        }
+                    },
+                    error: function () {
+                        layer.msg('消息删除失败');
+                    }
+                });
+                layer.close(index);
+            });
+        };
+
+        // 页面加载时加载消息列表
+        $(document).ready(function () {
+            loadMessages();
+        });
+    });
+</script>
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!--    私信答疑-->
+<script>
+   // admin.html
+// 获取私信答疑数据并渲染表格
+function getPrivateMessages() {
+    $.ajax({
+        url: '/get_private_messages',
+        type: 'GET',
+        success: function(response) {
+            let tbody = $('#private-message-body');
+            tbody.empty();
+            response.messages.forEach(function(message) {
+                let row = `<tr>
+                    <td>${message.student_name}</td>
+                    <td>${message.question}</td>
+                    <td>${message.answer || '未回复'}</td>
+                    <td>
+                        ${message.is_processed ? '已回复' : `<button onclick="replyMessage(${message.id})">回复</button>`}
+                    </td>
+                </tr>`;
+                tbody.append(row);
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error('请求出错:', error);
+        }
+    });
+}
+
+// 回复私信
+function replyMessage(messageId) {
+    let answer = prompt('请输入回复内容');
+    if (answer) {
+        $.ajax({
+            url: '/reply_private_message',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ id: messageId, answer: answer }),
+            success: function(response) {
+                if (response.success) {
+                    getPrivateMessages();
+                } else {
+                    alert('回复失败');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('请求出错:', error);
+            }
+        });
+    }
+}
+
+// 页面加载时获取私信数据
+$(document).ready(function() {
+    getPrivateMessages();
+});
+
+</script>
+
+<script>
+
+    // 接收指令结果
+socket.on('instruction_result', function(data) {
+    console.log('指令结果:', data.result);
+    addMessage({
+        messageType: "text",
+        headIcon: "/static/teacher.jpg",
+        name: "大模型助手",
+        position: "left",
+        html: `指令 ${data.instruction_id} 已完成，结果如下：${data.result}`
+    });
+});
+</script>
+<!--爱心特效-->
+<script>
+    //鼠标点击出现爱心特效
+(function (window, document, undefined) {
+    var hearts = [];
+    window.requestAnimationFrame = (function () {
+        return window.requestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            window.mozRequestAnimationFrame ||
+            window.oRequestAnimationFrame ||
+            window.msRequestAnimationFrame ||
+            function (callback) {
+                setTimeout(callback, 1000 / 60);
+            }
+    })();
+    init();
+    function init() {
+        // 移除 css 函数调用
+        attachEvent();
+        gameloop();
+    }
+    function gameloop() {
+        for (var i = 0; i < hearts.length; i++) {
+            if (hearts[i].alpha <= 0) {
+                document.body.removeChild(hearts[i].el);
+                hearts.splice(i, 1);
+                continue;
+            }
+            hearts[i].y--;
+            hearts[i].scale += 0.004;
+            hearts[i].alpha -= 0.013;
+            hearts[i].el.style.cssText = "left:" + hearts[i].x + "px;top:" + hearts[i].y + "px;opacity:" + hearts[i]
+               .alpha + ";transform:scale(" + hearts[i].scale + "," + hearts[i].scale +
+                ") rotate(45deg);background:" + hearts[i].color;
+        }
+        requestAnimationFrame(gameloop);
+    }
+    function attachEvent() {
+        var old = typeof window.οnclick === "function" && window.onclick;
+        window.onclick = function (event) {
+            old && old();
+            createHeart(event);
+        }
+    }
+    function createHeart(event) {
+        var d = document.createElement("div");
+        d.className = "heart";
+        hearts.push({
+            el: d,
+            x: event.clientX - 5,
+            y: event.clientY - 5,
+            scale: 1,
+            alpha: 1,
+            color: randomColor()
+        });
+        document.body.appendChild(d);
+    }
+    // 移除 css 函数
+    function randomColor() {
+        return "rgb(" + (~~(Math.random() * 255)) + "," + (~~(Math.random() * 255)) + "," + (~~(Math.random() * 255)) +
+            ")";
+    }
+})(window, document);
+</script>
+<!--文件管理-->
+<script type="text/html" id="download-bar">
+    <a class="layui-btn layui-btn-xs" lay-event="download">下载</a>
+</script>
+
+<script>
+    layui.use(['table', 'form'], function() {
+        var table = layui.table;
+        var form = layui.form;
+
+        // 加载文件列表
+        function loadFiles() {
+            $.ajax({
+                url: '/admin/get_student_files',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        var files = response.files;
+                        table.render({
+                            elem: '#file-table',
+                            data: files,
+                            page: false,
+                            cols: [[
+                                {type: 'checkbox'},
+                                {field: 'student_name', title: '学生姓名'},
+                                {field: 'file_name', title: '文件名'},
+                                {toolbar: '#download-bar', title: '操作'}
+                            ]]
+                        });
+                    } else {
+                        layer.msg(response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('请求出错:', error);
+                }
+            });
+        }
+
+        // 页面加载时加载文件列表
+        $(document).ready(function () {
+            loadFiles();
+        });
+
+        // 监听表格工具条点击事件
+        table.on('tool(file-table)', function(obj) {
+            var data = obj.data;
+            if (obj.event === 'download') {
+                window.location.href = data.download_url;
+            }
+        });
+
+        // 下载选中文件
+        $('#download-selected-button').on('click', function() {
+            var checkStatus = table.checkStatus('file-table');
+            var data = checkStatus.data;
+            if (data.length === 0) {
+                layer.msg('请选择要下载的文件');
+                return;
+            }
+            var filePaths = data.map(function(item) {
+                return item.file_path;
+            });
+            $.ajax({
+                url: '/admin/download_files',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({file_paths: filePaths}),
+                success: function(response) {
+                    if (response.success) {
+                        var downloadUrls = response.download_urls;
+                        downloadUrls.forEach(function(url) {
+                            window.open(url.download_url);
+                        });
+                    } else {
+                        layer.msg(response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('请求出错:', error);
+                }
+            });
+        });
+    });
+</script>
+</body>
+
+</html>

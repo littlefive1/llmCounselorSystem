@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能辅导员登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            height: 100%;
+        }
+
+        .container {
+            height: 100%;
+            background-image: linear-gradient(to right, #fbc2eb, #a6c1ee);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-wrapper {
+            background-color: #fff;
+            width: 358px;
+            height: 588px;
+            border-radius: 15px;
+            padding: 0 50px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .header {
+            font-size: 38px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 200px;
+        }
+
+        .input-item {
+            display: block;
+            width: 100%;
+            margin-bottom: 20px;
+            border: 0;
+            padding: 10px;
+            border-bottom: 1px solid rgb(128, 125, 125);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-item::placeholder {
+            text-transform: uppercase;
+        }
+
+        .btn {
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            margin-top: 40px;
+            background-image: linear-gradient(to right, #a6c1ee, #fbc2eb);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .msg {
+            text-align: center;
+            line-height: 88px;
+        }
+
+        a {
+            text-decoration-line: none;
+            color: #abc1ee;
+        }
+
+        .title {
+            font-family: "Microsoft YaHei";
+            font-size: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .role-select {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .role-select label {
+            font-family: "Microsoft YaHei";
+            font-size: 20px;
+            /* 字体变大 */
+            font-weight: bold;
+            /* 加粗 */
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* 仿照登录样式写注册样式 */
+        #registerForm .container {
+            height: 100%;
+            background-image: linear-gradient(to right, #fbc2eb, #a6c1ee);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #registerForm .login-wrapper {
+            background-color: #fff;
+            width: 358px;
+            height: 588px;
+            border-radius: 15px;
+            padding: 0 50px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        #registerForm .header {
+            font-size: 38px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 200px;
+        }
+
+        #registerForm .input-item {
+            display: block;
+            width: 100%;
+            margin-bottom: 20px;
+            border: 0;
+            padding: 10px;
+            border-bottom: 1px solid rgb(128, 125, 125);
+            font-size: 15px;
+            outline: none;
+        }
+
+        #registerForm .input-item::placeholder {
+            text-transform: uppercase;
+        }
+
+        #registerForm .btn {
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            margin-top: 40px;
+            background-image: linear-gradient(to right, #a6c1ee, #fbc2eb);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        #registerForm .msg {
+            text-align: center;
+            line-height: 88px;
+        }
+
+        #registerForm a {
+            text-decoration-line: none;
+            color: #abc1ee;
+        }
+
+        #registerForm .title {
+            font-family: "Microsoft YaHei";
+            font-size: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #registerForm .role-select {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        #registerForm .role-select label {
+            font-family: "Microsoft YaHei";
+            font-size: 20px;
+            /* 字体变大 */
+            font-weight: bold;
+            /* 加粗 */
+            cursor: pointer;
+        }
+
+        #registerForm .error-msg {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+<!-- 添加动态人物   -->
+    <!-- 引入 jQuery 库 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script type="text/javascript"
+			src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js?_=1557308476616">		</script>
+
+		<script type="text/javascript">
+			L2Dwidget.init({
+        "model": {
+　　　　　　　//jsonpath控制显示那个小萝莉模型，
+			//(切换模型需要改动)
+            jsonPath: "https://unpkg.com/live2d-widget-model-tororo@1.0.5/assets/tororo.model.json",
+
+            "scale": 2
+        },
+        "display": {
+            "position": "right",
+            "width": 150,
+            "height": 300,
+            "hOffset": 0,
+            "vOffset": -20
+        },
+        "mobile": {
+            "show": true,
+            "scale": 0.5
+        },
+        "react": {
+            "opacityDefault": 0.7,
+            "opacityOnHover": 0.2,
+            "clickable": false, // 开启点击交互
+            "draggable": true  // 开启拖动功能
+        }
+    });
+
+		</script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="title">智能辅导员，和你一起进步！</div>
+        <div class="login-wrapper">
+            <div class="header">Login</div>
+            <div class="role-select">
+                <input type="radio" id="student" name="role" value="student" checked>
+                <label for="student">学生登录</label>
+                <input type="radio" id="admin" name="role" value="admin">
+                <label for="admin">管理员登录</label>
+            </div>
+            <div class="form-wrapper">
+                <input type="text" name="username" placeholder="username" class="input-item">
+                <input type="password" name="password" placeholder="password" class="input-item">
+                <div class="btn" onclick="login()">Login</div>
+            </div>
+            <div class="msg">
+                Don't have account?
+                <a href="#" onclick="showRegisterForm()">Sign up</a>
+            </div>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <div id="registerForm" style="display: none;">
+        <div class="container">
+            <div class="title">祝你今天特别特别开心！</div>
+
+            <div class="login-wrapper">
+                <div class="header">注册</div>
+                <div class="role-select">
+                    <input type="radio" id="regStudent" name="regRole" value="student" checked>
+                    <label for="regStudent">学生注册</label>
+                    <input type="radio" id="regAdmin" name="regRole" value="admin">
+                    <label for="regAdmin">管理员注册</label>
+                </div>
+                <input type="text" name="regUsername" placeholder="username" class="input-item">
+                <input type="password" name="regPassword" placeholder="password" class="input-item">
+                <div class="btn" onclick="register()">注册</div>
+                <div class="msg">
+                    <a href="#" onclick="hideRegisterForm()">返回登录</a>
+                </div>
+                <div class="error-msg" id="regErrorMsg"></div>
+            </div>
+        </div>
+    </div>
+<!--  <script src="https://cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"></script>- -->
+<!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome/css/font-awesome.min.css"/>-->
+<!--  <script src="https://cdn.jsdelivr.net/gh/stevenjoezhang/live2d-widget/autoload.js"></script>-->
+
+
+    <script>
+        function showRegisterForm() {
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function hideRegisterForm() {
+            document.querySelector('.container').style.display = 'flex';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function login() {
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const username = document.querySelector('input[name="username"]').value;
+            const password = document.querySelector('input[name="password"]').value;
+
+            // 清除之前的错误信息
+            document.getElementById('errorMsg').textContent = '';
+
+            // 验证输入是否为空
+            if (!username || !password) {
+                document.getElementById('errorMsg').textContent = '用户名和密码不能为空';
+                return;
+            }
+
+            // 发送登录请求
+            fetch(`/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ role, username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (role === 'student') {
+                        window.location.href = 'student.html';
+                    } else if (role === 'admin') {
+                        window.location.href = 'admin.html';
+                    }
+                } else {
+                    document.getElementById('errorMsg').textContent = data.message;
+                }
+            })
+            .catch(error => {
+                document.getElementById('errorMsg').textContent = '登录请求出错，请稍后再试';
+            });
+        }
+
+        function register() {
+            const role = document.querySelector('input[name="regRole"]:checked').value;
+            const username = document.querySelector('input[name="regUsername"]').value;
+            const password = document.querySelector('input[name="regPassword"]').value;
+
+            // 清除之前的错误信息
+            document.getElementById('regErrorMsg').textContent = '';
+
+            // 验证输入是否为空
+            if (!username || !password) {
+                document.getElementById('regErrorMsg').textContent = '用户名和密码不能为空';
+                return;
+            }
+
+            // 发送注册请求
+            fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ role, username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    hideRegisterForm();
+                } else {
+                    document.getElementById('regErrorMsg').textContent = data.message;
+                }
+            })
+            .catch(error => {
+                document.getElementById('regErrorMsg').textContent = '注册请求出错，请稍后再试';
+            });
+        }
+    </script>
+</body>
+
+</html>
